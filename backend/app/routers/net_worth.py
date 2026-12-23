@@ -60,7 +60,7 @@ class ItemIn(BaseModel):
     value: float | None = Field(default=None, ge=0, le=1e12)
     as_of: date | None = None
     notes: str | None = Field(default=None, max_length=1000)
-    wallet_chain: Literal["btc", "eth"] | None = None
+    wallet_chain: Literal["btc", "eth", "xno"] | None = None
     wallet_address: str | None = Field(default=None, max_length=128)
 
 

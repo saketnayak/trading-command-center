@@ -2,6 +2,8 @@
 
 BTC: mempool.space (confirmed + unconfirmed balance of one address; an xpub
 is not supported). ETH: a public JSON-RPC node, native ETH only (no tokens).
+XNO (Nano): `account_balance` on a public keyless Nano node (the pocketed
+balance; funds still receivable are not counted until the owner receives them).
 A successful sync records today's balance as the wallet's valuation; a
 failure keeps the previous balance and stores the error on the item.
 """
@@ -21,13 +23,16 @@ from app.models.net_worth import NetWorthItem, NetWorthValuation
 
 logger = logging.getLogger(__name__)
 
-CHAINS = {"btc": "BTC-USD", "eth": "ETH-USD"}  # chain → price-store symbol (USD)
+CHAINS = {"btc": "BTC-USD", "eth": "ETH-USD", "xno": "XNO-USD"}  # chain → price-store symbol (USD)
 _ADDRESS = {
     "btc": re.compile(r"^(bc1[a-z0-9]{25,87}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$"),
     "eth": re.compile(r"^0x[0-9a-fA-F]{40}$"),
+    "xno": re.compile(r"^(nano|xrb)_[13][13-9a-km-uw-z]{59}$"),
 }
 BTC_API = "https://mempool.space/api/address/{address}"
 ETH_RPC = "https://ethereum-rpc.publicnode.com"
+NANO_RPC = "https://node.somenano.com/proxy"
+RAW_PER_XNO = 10**30
 TIMEOUT_S = 10.0
 
 
@@ -53,6 +58,13 @@ async def fetch_balance(chain: str, address: str) -> float:
             if "result" not in data:
                 raise ValueError(data.get("error", {}).get("message", "no result"))
             return int(data["result"], 16) / 1e18
+        if chain == "xno":
+            r = await client.post(NANO_RPC, json={"action": "account_balance", "account": address})
+            r.raise_for_status()
+            data = r.json()
+            if "balance" not in data:
+                raise ValueError(data.get("error", "no balance"))
+            return int(data["balance"]) / RAW_PER_XNO
     raise ValueError(f"unsupported chain {chain}")
 
 

@@ -22,6 +22,9 @@ describe("net worth helpers", () => {
     expect(itemProblem({ kind: "asset", category: "cash", name: "Savings", valueText: "-5" })).toMatch(/current value/);
     expect(itemProblem({ kind: "asset", category: "cash", name: "Savings", valueText: "1200.5" })).toBeNull();
     expect(itemProblem({ kind: "asset", category: "crypto_wallet", name: "W", wallet_chain: "eth", wallet_address: "0x12" })).toMatch(/40 hex/);
+    expect(itemProblem({ kind: "asset", category: "crypto_wallet", name: "W", wallet_chain: "xno", wallet_address: "nano_123" })).toMatch(/XNO address/);
+    expect(itemProblem({ kind: "asset", category: "crypto_wallet", name: "W", wallet_chain: "xno",
+      wallet_address: "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3" })).toBeNull();
     expect(itemProblem({ kind: "asset", category: "crypto_wallet", name: "W", wallet_chain: "btc",
       wallet_address: "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh" })).toBeNull();
   });

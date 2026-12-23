@@ -69,3 +69,28 @@ def test_wallet_addresses():
     assert not valid_address("btc", "0xde0B295669a9FD93d5F28D9Ec85E40f4cb697BAe")
     assert valid_address("eth", "0xde0B295669a9FD93d5F28D9Ec85E40f4cb697BAe")
     assert not valid_address("eth", "0x123") and not valid_address("doge", "D123")
+    assert valid_address("xno", "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3")
+    assert valid_address("xno", "xrb_1111111111111111111111111111111111111111111111111111hifc8npp")
+    assert not valid_address("xno", "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr")  # too short
+    assert not valid_address("xno", "nano_2t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3")  # bad first char
+    assert not valid_address("btc", "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3")
+
+
+async def test_xno_balance_from_nano_node(monkeypatch):
+    import httpx
+
+    from app.services import wallet_service
+
+    seen = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["url"], seen["body"] = str(request.url), request.read()
+        return httpx.Response(200, json={"balance": "1500000000000000000000000000000", "receivable": "0"})
+
+    real = httpx.AsyncClient
+    monkeypatch.setattr(wallet_service.httpx, "AsyncClient",
+                        lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    addr = "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3"
+    assert await wallet_service.fetch_balance("xno", addr) == 1.5  # 1 XNO = 10^30 raw
+    assert seen["url"] == wallet_service.NANO_RPC
+    assert b'"account_balance"' in seen["body"] and addr.encode() in seen["body"]

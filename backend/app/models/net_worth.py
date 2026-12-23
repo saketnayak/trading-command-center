@@ -24,7 +24,7 @@ class NetWorthItem(Base):
     name: Mapped[str] = mapped_column(String(120))
     currency: Mapped[str] = mapped_column(String(8), default="USD")
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
-    wallet_chain: Mapped[str | None] = mapped_column(String(8), nullable=True)  # btc | eth
+    wallet_chain: Mapped[str | None] = mapped_column(String(8), nullable=True)  # btc | eth | xno
     wallet_address: Mapped[str | None] = mapped_column(String(128), nullable=True)
     synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     sync_error: Mapped[str | None] = mapped_column(String(300), nullable=True)
