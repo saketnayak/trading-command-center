@@ -25,7 +25,7 @@ export interface NetWorthItem {
   as_of: string | null;
   first_date: string | null;
   value_display: number | null;
-  wallet_chain: "btc" | "eth" | null;
+  wallet_chain: "btc" | "eth" | "xno" | null;
   wallet_address: string | null;
   synced_at: string | null;
   sync_error: string | null;
@@ -80,7 +80,7 @@ export interface NetWorthItemInput {
   value?: number;
   as_of?: string;
   notes?: string | null;
-  wallet_chain?: "btc" | "eth";
+  wallet_chain?: "btc" | "eth" | "xno";
   wallet_address?: string;
 }
 
@@ -114,6 +114,7 @@ export function itemProblem(input: NetWorthItemInput & { valueText?: string }): 
     const a = (input.wallet_address ?? "").trim();
     if (input.wallet_chain === "eth" && !/^0x[0-9a-fA-F]{40}$/.test(a)) return "An ETH address is 0x followed by 40 hex characters.";
     if (input.wallet_chain === "btc" && !/^(bc1[a-z0-9]{25,87}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$/.test(a)) return "That doesn't look like a BTC address.";
+    if (input.wallet_chain === "xno" && !/^(nano|xrb)_[13][13-9a-km-uw-z]{59}$/.test(a)) return "An XNO address is nano_ followed by 60 characters.";
     return null;
   }
   const v = Number(input.valueText ?? input.value);

@@ -5,7 +5,7 @@
 ## Adding things
 
 - **Asset or liability**: pick a category, give it a name, a currency and a value. Each **Update value** records a value on a date (past dates are fine), so you build a history; the latest value on or before a day is used for that day. **History** lets you delete a wrong value.
-- **Crypto wallet**: paste a public **Bitcoin** or **Ethereum** address. Balances are read from public blockchain APIs (mempool.space for BTC, a public node for native ETH): no keys and nothing to sign. They sync when you add the wallet, nightly, and when you press **Sync**. If a sync fails, the last balance is kept and the error is shown.
+- **Crypto wallet**: paste a public **Bitcoin**, **Ethereum** or **Nano (XNO)** address. Balances are read from public blockchain APIs (mempool.space for BTC, a public node for native ETH, a public Nano node for XNO): no keys and nothing to sign. They sync when you add the wallet, nightly, and when you press **Sync**. If a sync fails, the last balance is kept and the error is shown.
 
 Up to 200 items per user.
 

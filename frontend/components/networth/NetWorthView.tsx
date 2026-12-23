@@ -223,7 +223,7 @@ function AddItemForm({ report: r }: { report: NetWorthReport }) {
   const [valueText, setValueText] = useState("");
   const [currency, setCurrency] = useState(r.display_currency);
   const [asOf, setAsOf] = useState("");
-  const [chain, setChain] = useState<"btc" | "eth">("btc");
+  const [chain, setChain] = useState<"btc" | "eth" | "xno">("btc");
   const [address, setAddress] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -280,15 +280,16 @@ function AddItemForm({ report: r }: { report: NetWorthReport }) {
           <>
             <div>
               <label htmlFor="nw-chain" className={FIELD_LABEL_CLASS}>Chain</label>
-              <select id="nw-chain" className={FIELD_INPUT_SM_CLASS} value={chain} onChange={(e) => setChain(e.target.value as "btc" | "eth")}>
+              <select id="nw-chain" className={FIELD_INPUT_SM_CLASS} value={chain} onChange={(e) => setChain(e.target.value as "btc" | "eth" | "xno")}>
                 <option value="btc">Bitcoin (BTC)</option>
                 <option value="eth">Ethereum (ETH, native only)</option>
+                <option value="xno">Nano (XNO)</option>
               </select>
             </div>
             <div className="sm:col-span-2">
               <label htmlFor="nw-address" className={FIELD_LABEL_CLASS}>Public address</label>
               <input id="nw-address" className={`${FIELD_INPUT_SM_CLASS} font-mono`} value={address} spellCheck={false}
-                onChange={(e) => setAddress(e.target.value)} placeholder={chain === "btc" ? "bc1q…" : "0x…"} />
+                onChange={(e) => setAddress(e.target.value)} placeholder={chain === "btc" ? "bc1q…" : chain === "xno" ? "nano_…" : "0x…"} />
             </div>
           </>
         ) : (
